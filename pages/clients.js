@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Head from "next/head";
 import LetteringTitle from "../components/LetteringTitle";
 import FooterCTA from "../components/FooterCTA";
@@ -36,9 +36,13 @@ export async function getStaticProps() {
   };
 }
 
+function hasPersonImage(item) {
+  return Boolean(item?.image?.asset);
+}
+
 /**
- * Walk CMS order: video items become full-width rows;
- * non-video items are paired into two-column grids.
+ * Walk CMS order: items with a person image (and optional video)
+ * become full-width rows; quote-only items are paired into two-column grids.
  */
 function groupClientRows(items = []) {
   const rows = [];
@@ -51,7 +55,7 @@ function groupClientRows(items = []) {
   };
 
   items.forEach((item) => {
-    if (item?.videoUrl) {
+    if (hasPersonImage(item) || item?.videoUrl) {
       flushPair();
       rows.push({ type: "featured", item });
       return;
@@ -75,48 +79,13 @@ export default function Clients({ content }) {
 
   const logos = content?.logosWithText || [];
 
-  useEffect(() => {
-    const navbarActive = document.querySelector(".navbar-active");
-    const links = document.querySelector(".navbar-links");
-    const clientsLink = links?.querySelector('a[href="/clients"]');
-
-    if (navbarActive) {
-      navbarActive.classList.remove(
-        "work",
-        "services",
-        "industries",
-        "about",
-        "clients",
-      );
-      navbarActive.classList.add("clients", "active-page");
-
-      if (links && clientsLink) {
-        const linksRect = links.getBoundingClientRect();
-        const linkRect = clientsLink.getBoundingClientRect();
-        const x =
-          linkRect.left -
-          linksRect.left +
-          linkRect.width / 2 -
-          navbarActive.offsetWidth / 2;
-        navbarActive.style.transform = `translate3D(${x}px, 0, 0)`;
-      }
-    }
-
-    return () => {
-      if (navbarActive) {
-        navbarActive.classList.remove("clients", "active-page");
-        navbarActive.style.transform = "";
-      }
-    };
-  }, []);
-
   if (!content) {
     return (
       <>
         <Head>
           <title>NOCT | Clients</title>
         </Head>
-        <section className="tw-bg-white tw-pt-[160px] tw-pb-20 tw-text-noct-dark">
+        <section className="tw-bg-white tw-pt-[160px] tw-pb-20 tw-text-noct-dark tw-min-h-screen">
           <div className="container tw-text-center">
             <h1 className="tw-mb-4 tw-text-[32px] md:tw-text-[64px] tw-font-black tw-leading-[1.2]">
               Clients
@@ -136,15 +105,15 @@ export default function Clients({ content }) {
         <title>NOCT | Clients</title>
       </Head>
 
-      <div className="tw-bg-white tw-text-noct-dark tw-space-y-[140px]">
-        <section className="tw-flex tw-items-center tw-justify-center tw-pt-[140px] md:tw-pt-[160px] lg:tw-pt-[180px]">
-          <div className="container md:tw-text-center">
+      <div className="tw-bg-white tw-text-noct-dark md:tw-space-y-[144px] tw-space-y-[80px] md:tw-pb-[160px] tw-pb-[40px]">
+        <section className="tw-flex tw-items-center tw-justify-center tw-pt-[152px] md:tw-pt-[240px]">
+          <div className="container md:tw-text-center max-sm:tw-text-left">
             <div className="tw-mx-auto">
-              <h1 className="tw-mx-auto md:tw-mb-4 tw-mb-[12px] tw-text-[18px] md:tw-text-[48px] lg:tw-text-[64px] tw-font-black tw-leading-[1.2] tw-text-noct-dark">
+              <h1 className="tw-mx-auto md:tw-mb-4 tw-mb-[12px] tw-text-balance tw-text-[28px] md:tw-text-[64px] tw-font-black tw-leading-[1.2] tw-text-noct-dark">
                 <LetteringTitle text={content.title} />
               </h1>
               {content.description && (
-                <p className="tw-mx-auto tw-mb-0 tw-max-w-[650px] tw-text-[14px] md:tw-text-[22px] tw-font-normal tw-leading-relaxed tw-text-noct-muted">
+                <p className="tw-mx-auto tw-mb-0 tw-max-w-[500px] tw-text-[14px] md:tw-text-[22px] tw-font-normal tw-leading-relaxed tw-text-noct-muted">
                   {content.description}
                 </p>
               )}
@@ -153,7 +122,7 @@ export default function Clients({ content }) {
         </section>
 
         <section className="container">
-          <div className="tw-flex tw-flex-col tw-gap-4 md:tw-gap-[32px]">
+          <div className="tw-flex tw-flex-col tw-gap-[24px] md:tw-gap-[32px]">
             {rows.map((row, index) => {
               if (row.type === "featured") {
                 return (
@@ -175,7 +144,7 @@ export default function Clients({ content }) {
                   className={
                     row.items.length === 1
                       ? "tw-grid tw-grid-cols-1 md:tw-max-w-[calc(50%-12px)]"
-                      : "tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-4 md:tw-gap-[32px]"
+                      : "tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-[24px] md:tw-gap-[32px]"
                   }
                 >
                   {row.items.map((item, itemIndex) => (
@@ -192,7 +161,7 @@ export default function Clients({ content }) {
         </section>
 
         {logos.length > 0 && (
-          <section className="tw-pb-16 md:tw-pb-20 md:tw-pt-12 lg:tw-pb-24 lg:tw-pt-16">
+          <section className="md:tw-pt-[24px]">
             <div className="container">
               <div className="tw-grid tw-grid-cols-2 lg:tw-grid-cols-4 md:tw-gap-[64px] tw-gap-[32px] max-sm:tw-gap-y-[50px]">
                 {logos.map((logo, index) => {
@@ -202,25 +171,28 @@ export default function Clients({ content }) {
                   return (
                     <div
                       key={logo._key || `logo-${index}`}
-                      className="tw-flex tw-flex-col tw-items-center tw-text-center"
+                      className="tw-flex tw-h-full tw-flex-col tw-items-center tw-text-center"
                     >
-                      <div className="tw-mb-8 tw-flex tw-h-11 md:tw-h-14 tw-items-center">
+                      <div className="tw-mb-[0.2rem] tw-flex tw-w-full tw-flex-1 tw-items-end tw-justify-center">
                         <img
                           src={src}
                           alt={logo.alt || ""}
-                          className="tw-block tw-h-auto tw-max-h-12 md:tw-max-h-12 tw-w-auto tw-max-w-[140px] tw-object-contain tw-object-left tw-opacity-80 tw-grayscale"
+                          className="tw-block tw-h-auto tw-w-auto tw-max-w-[150px] tw-object-contain tw-object-center"
                         />
                       </div>
-                      {logo.alt && (
-                        <h5 className="tw-mb-1.5 tw-text-[16px] md:tw-text-[20px] tw-font-bold tw-leading-tight tw-text-noct-dark">
-                          {logo.alt}
-                        </h5>
-                      )}
-                      {logo.caption && (
-                        <p className="tw-mb-0 tw-text-[12px] md:tw-text-[14px] tw-font-normal tw-leading-snug tw-text-noct-dark/40">
-                          {logo.caption}
-                        </p>
-                      )}
+
+                      <div className="tw-mt-auto">
+                        {logo.alt && (
+                          <h5 className="tw-mb-4 tw-text-[16px] tw-font-bold tw-leading-tight tw-text-noct-muted">
+                            {logo.alt}
+                          </h5>
+                        )}
+                        {logo.caption && (
+                          <p className="tw-mb-0 tw-text-[12px] md:tw-text-[14px] tw-font-normal tw-leading-snug tw-text-noct-muted">
+                            {logo.caption}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

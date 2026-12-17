@@ -14,27 +14,28 @@ export default function LogoCarousel({ heading, logos = [] }) {
   if (!logos?.length) return null;
 
   return (
-    <section className="logo-carousel tw-overflow-hidden tw-py-8 md:tw-py-16">
+    <section className="logo-carousel tw-overflow-hidden tw-pt-[60px] md:tw-pt-[100px]">
       {heading && (
-        <p className="tw-mb-8 md:tw-mb-[45px] max-sm:tw-max-w-[170px] mx-auto tw-text-center tw-text-[12px] tw-font-light tw-uppercase tw-tracking-[7%] tw-leading-[140%] tw-text-noct-muted">
+        <p className="tw-mb-8 md:tw-mb-[28px] max-sm:tw-max-w-[170px] mx-auto tw-text-center tw-text-balance tw-text-[12px] tw-font-light tw-uppercase tw-tracking-[7%] tw-leading-[140%] tw-text-noct-muted">
           {heading}
         </p>
       )}
 
       <div className="logo-carousel__viewport tw-relative tw-w-full tw-overflow-hidden">
-        <div className="logo-carousel__track tw-flex tw-w-max tw-items-center">
+        <div className="logo-carousel__track tw-flex tw-w-max tw-items-center md:tw-gap-[85px] tw-gap-[43px]">
           {track.map((logo, index) => {
             const src = logo ? urlFor(logo).url() : null;
             if (!src) return null;
             return (
               <div
                 key={`${logo._key || logo.asset?._ref || "logo"}-${index}`}
-                className="logo-carousel__item tw-flex tw-shrink-0 tw-items-center tw-justify-center tw-px-6 md:tw-px-[72px]"
+                className="logo-carousel__item tw-flex tw-shrink-0 tw-items-center tw-justify-center"
               >
                 <img
                   src={src}
                   alt={logo.alt || ""}
-                  className="tw-h-[15px] md:tw-h-[36px] tw-w-auto tw-max-w-[70px] md:tw-max-w-[120px] tw-object-contain"
+                  className="md:tw-w-[140px] tw-object-contain tw-w-[84.48px]"
+                  loading="lazy"
                 />
               </div>
             );
@@ -44,7 +45,13 @@ export default function LogoCarousel({ heading, logos = [] }) {
 
       <style jsx>{`
         .logo-carousel__track {
-          animation: logo-marquee 40s linear infinite;
+          animation: logo-marquee 10s linear infinite;
+        }
+
+        @media (min-width: 768px) {
+          .logo-carousel__track {
+            animation: logo-marquee 50s linear infinite;
+          }
         }
 
         .logo-carousel__track:hover {

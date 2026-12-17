@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Button from "../Button";
 import urlFor from "../../utils/urlFor";
 
 /**
@@ -13,26 +14,23 @@ export default function ConnectSection({ heading, items = [], image, cta }) {
   const label = cta?.text || "Let's Connect";
   const isExternal = /^https?:\/\//i.test(href);
 
-  const buttonClassName =
-    "tw-uppercase md:tw-text-[14px] tw-text-[12px] tw-bg-transparent tw-text-white tw-tracking-[1.58px] tw-leading-[18px] tw-border-white tw-border-[0.5px] md:tw-px-[40px] md:tw-py-[16px] tw-px-[32px] tw-py-[11px]";
-
-  const buttonEl = <button className={buttonClassName}>{label}</button>;
+  const buttonEl = <Button text={label} style="alt" />;
 
   const button = isExternal ? (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {buttonEl}
-    </a>
+    <a href={href}>{buttonEl}</a>
   ) : (
-    <Link href={href}>{buttonEl}</Link>
+    <Link href={href}>
+      <a>{buttonEl}</a>
+    </Link>
   );
 
   return (
-    <section className="connect-section tw-bg-noct-dark md:tw-pt-[200px] md:tw-pb-[140px] tw-pt-16 tw-pb-10 tw-text-white">
+    <section className="connect-section tw-bg-noct-dark tw-text-white">
       <div className="container">
-        <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-10 lg:tw-gap-0 tw-items-center tw-border tw-border-white/10 tw-bg-[#1E1E1E] tw-px-6 tw-py-10 md:tw-px-[80px] md:tw-py-14">
+        <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-10 lg:tw-gap-0 tw-items-center tw-border tw-border-white/10 tw-bg-[#242424] tw-px-6 tw-py-10 md:tw-px-[80px] md:tw-py-14">
           <div className="tw-flex tw-flex-col tw-items-start">
             {heading && (
-              <h2 className="tw-mb-6 md:tw-mb-8 tw-text-[28px] md:tw-text-[48px] tw-leading-[1.15] tw-tracking-[-0.02em] tw-text-white">
+              <h2 className="tw-mb-6 md:tw-mb-8 tw-text-balance tw-text-[28px] md:tw-text-[48px] tw-leading-[1.15] tw-tracking-[-0.02em] tw-text-[#E3E3E3]">
                 {heading}
               </h2>
             )}
@@ -42,7 +40,7 @@ export default function ConnectSection({ heading, items = [], image, cta }) {
                 {items.map((item, index) => (
                   <li
                     key={`connect-item-${index}`}
-                    className="tw-m-0 tw-ml-0 tw-pl-0 tw-text-left tw-text-[14px] md:tw-text-[16px] lg:tw-text-[22px] tw-font-light tw-leading-[1.5] tw-tracking-[0.01em] tw-text-noct-muted"
+                    className="tw-m-0 tw-ml-0 tw-pl-0 tw-font-[Lato] tw-text-left tw-text-[14px] md:tw-text-[16px] lg:tw-text-[22px] tw-font-light tw-leading-[1.5] tw-tracking-[0.01em] tw-text-[#FCFCFC]"
                   >
                     {item}
                   </li>
@@ -58,7 +56,7 @@ export default function ConnectSection({ heading, items = [], image, cta }) {
               <img
                 src={imageSrc}
                 alt={image?.alt || ""}
-                className="tw-w-full tw-max-w-[320px] tw-h-auto tw-object-contain"
+                className="tw-w-full tw-max-w-[406px] tw-h-auto tw-object-contain"
               />
             </div>
           )}

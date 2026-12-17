@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 import sanityClient from "../../client";
+import urlFor from "../../utils/urlFor";
 import LogoCarousel from "../../components/Industries/LogoCarousel";
 import ChallengeSection from "../../components/Industries/ChallengeSection";
 import ConnectSection from "../../components/Industries/ConnectSection";
@@ -36,6 +37,15 @@ export async function getStaticProps({ params }) {
       industryItemMoreDetails{
         mainSubtitle,
         mainDescription,
+        heroGraphicDesktop{
+          ...,
+          asset->
+        },
+        heroGraphicMobile{
+          ...,
+          asset->
+        },
+        showTrustedBySection,
         trustedByHeading,
         trustedBy[]{
           ...,
@@ -63,6 +73,7 @@ export async function getStaticProps({ params }) {
         },
         expertiseHeading,
         expertiseItems,
+        showTestimonialSection,
         testimonialHeading,
         testimonialItems[]{
           ...,
@@ -113,43 +124,14 @@ export default function IndustryPage({ industry }) {
   useEffect(() => {
     document.body.classList.add("industries-page", "industry-detail-page");
     const navbar = document.querySelector(".navbar");
-    const navbarActive = document.querySelector(".navbar-active");
-    const links = document.querySelector(".navbar-links");
-    const industriesLink = links?.querySelector('a[href="/industries"]');
 
     if (navbar) {
       navbar.style.backgroundColor = "transparent";
     }
 
-    if (navbarActive) {
-      navbarActive.classList.remove("work", "services", "about", "clients");
-      navbarActive.classList.add("industries", "active-page");
-
-      if (links && industriesLink) {
-        const linksRect = links.getBoundingClientRect();
-        const linkRect = industriesLink.getBoundingClientRect();
-        const x =
-          linkRect.left -
-          linksRect.left +
-          linkRect.width / 2 -
-          navbarActive.offsetWidth / 2;
-        navbarActive.style.transform = `translate3D(${x}px, 0, 0)`;
-      }
-    }
-
-    const keepNavbarTransparent = () => {
-      if (navbar) navbar.style.backgroundColor = "transparent";
-    };
-    window.addEventListener("scroll", keepNavbarTransparent, false);
-
     return () => {
       document.body.classList.remove("industries-page", "industry-detail-page");
-      window.removeEventListener("scroll", keepNavbarTransparent, false);
       if (navbar) navbar.style.backgroundColor = "";
-      if (navbarActive) {
-        navbarActive.classList.remove("industries", "active-page");
-        navbarActive.style.transform = "";
-      }
     };
   }, []);
 
@@ -160,6 +142,13 @@ export default function IndustryPage({ industry }) {
     details.mainDescription ||
     industry.industryDescription;
 
+  const heroGraphicDesktopSrc = details.heroGraphicDesktop?.asset
+    ? urlFor(details.heroGraphicDesktop).url()
+    : null;
+  const heroGraphicMobileSrc = details.heroGraphicMobile?.asset
+    ? urlFor(details.heroGraphicMobile).url()
+    : null;
+
   return (
     <>
       <Head>
@@ -169,25 +158,11 @@ export default function IndustryPage({ industry }) {
         )}
       </Head>
 
-      <div className="tw-relative tw-bg-noct-dark tw-text-white">
-        {/* Hero */}
-        <section className="tw-relative tw-flex tw-items-center tw-min-h-[50vh] md:tw-min-h-[80vh] md:tw-pt-[160px] tw-pt-[150px] tw-pb-20 md:tw-pb-[100px]">
-          {/* Anchored to section top so it bleeds behind the transparent navbar */}
-          <img
-            src="/graphic.svg"
-            alt="background graphic"
-            aria-hidden="true"
-            className="tw-pointer-events-none tw-absolute tw-right-0 tw-top-0 tw-z-0 tw-hidden tw-w-[min(75vw,640px)] tw-max-w-none tw-select-none md:tw-block"
-          />
-          <img
-            src="/graphic-mobile.svg"
-            alt="background graphic"
-            aria-hidden="true"
-            className="tw-pointer-events-none tw-absolute tw-right-0 tw-top-10 tw-z-0 tw-block tw-w-[min(55vw,195px)] tw-max-w-none tw-select-none md:tw-hidden"
-          />
-
-          <div className="container tw-relative tw-z-10">
-            <div className="tw-max-w-[720px] tw-space-y-[12px]">
+      <div className="tw-flex tw-flex-col tw-gap-[120px] md:tw-gap-[240px] tw-bg-noct-dark tw-pb-[100px] md:tw-pb-[180px] tw-text-white">
+        {/* Hero + mobile graphic stay one block so the page gap applies once */}
+        <div>
+          <section className="tw-flex tw-items-center container md:tw-pt-[120px] tw-pt-[117px]">
+            <div className="md:tw-max-w-[670px] tw-space-y-[12px] max-sm:tw-text-center max-sm:tw-px-[24px]">
               <p className="tw-text-[12px] md:tw-text-[14px] tw-font-light tw-uppercase tw-tracking-[7%] tw-leading-[160%] tw-text-noct-muted">
                 {industry.industryTitle}
               </p>
@@ -198,14 +173,36 @@ export default function IndustryPage({ industry }) {
                 {details.mainDescription}
               </p>
             </div>
-          </div>
-        </section>
 
-        {/* Trusted By — auto logo carousel */}
-        <LogoCarousel
-          heading={details.trustedByHeading}
-          logos={details.trustedBy}
-        />
+            {heroGraphicDesktopSrc && (
+              <img
+                src={heroGraphicDesktopSrc}
+                alt={details.heroGraphicDesktop?.alt || ""}
+                aria-hidden="true"
+                className="tw-pointer-events-none tw-hidden tw-w-[min(55vw,444px)] tw-max-w-none tw-select-none md:tw-block"
+              />
+            )}
+          </section>
+
+          {heroGraphicMobileSrc && (
+            <div className="tw-mt-[18px] tw-flex tw-justify-center md:tw-hidden">
+              <img
+                src={heroGraphicMobileSrc}
+                alt={details.heroGraphicMobile?.alt || ""}
+                aria-hidden="true"
+                width={274.32}
+                className="tw-pointer-events-none tw-select-none"
+              />
+            </div>
+          )}
+          {/* Trusted By — auto logo carousel */}
+          {details.showTrustedBySection !== false && (
+            <LogoCarousel
+              heading={details.trustedByHeading}
+              logos={details.trustedBy}
+            />
+          )}
+        </div>
 
         {/* Selected Work — manual arrow carousel */}
         <SelectedWorkCarousel
@@ -223,10 +220,12 @@ export default function IndustryPage({ industry }) {
         />
 
         {/* Testimonials — portrait + quotes carousel */}
-        <TestimonialSection
-          heading={details.testimonialHeading}
-          items={details.testimonialItems}
-        />
+        {details.showTestimonialSection !== false && (
+          <TestimonialSection
+            heading={details.testimonialHeading}
+            items={details.testimonialItems}
+          />
+        )}
 
         {/* Challenges — accordion cards (same as services) */}
         <ChallengeSection
@@ -244,12 +243,6 @@ export default function IndustryPage({ industry }) {
       </div>
 
       <style jsx global>{`
-        .industry-detail-page #navLogoSVG,
-        .industry-detail-page #navLogoSVG path {
-          fill: #fff;
-          stroke: #fff;
-        }
-
         .industry-detail-page .navbar-link {
           color: #fff;
         }

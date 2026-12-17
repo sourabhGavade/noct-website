@@ -1,52 +1,57 @@
 import urlFor from "../../utils/urlFor";
 import TestimonialCard from "../TestimonialCard";
 
-/**
- * Challenges accordion grid — reuses the services TestimonialCard.
- * Items are distributed across 3 columns (desktop) like the services page.
- * Styled for the dark industry page background.
- */
 export default function ChallengeSection({ heading, items = [] }) {
   if (!items?.length) return null;
 
-  const columns = [[], [], []];
-  items.forEach((item, index) => {
-    columns[index % 3].push(item);
-  });
-
   return (
-    <section className="challenge-section tw-bg-noct-dark tw-pt-[100px] md:tw-pt-[200px] tw-text-white">
+    <section className="challenge-section tw-bg-noct-dark tw-text-white">
       <div className="container">
         {heading && (
-          <h2 className="tw-mb-8 md:tw-mb-12 tw-text-[24px] md:tw-text-[40px] lg:tw-text-[48px] tw-font-bold tw-leading-[1.15] tw-tracking-[-0.02em] tw-text-white">
+          <h2 className="tw-mb-[50px] md:tw-mb-[64px] tw-text-balance tw-text-[24px] md:tw-text-[40px] lg:tw-text-[48px] tw-font-bold tw-leading-[1.15] tw-tracking-[-0.02em] tw-text-white">
             {heading}
           </h2>
         )}
 
         <div className="testimonial-grid grid-3">
-          {columns.map((column, colIndex) => (
-            <div key={`challenge-col-${colIndex}`}>
-              {column.map((item, index) => (
-                <TestimonialCard
-                  key={item._key || `challenge-${colIndex}-${index}`}
-                  problem={item.problem}
-                  solution={item.solution}
-                  logo={item.logo ? urlFor(item.logo).url() : null}
-                  ctaLink={item.link}
-                />
-              ))}
-            </div>
+          {items.map((item, index) => (
+            <TestimonialCard
+              key={item._key || `challenge-${index}`}
+              problem={item.problem}
+              solution={item.solution}
+            />
           ))}
         </div>
       </div>
 
       <style jsx global>{`
-        .challenge-section .testimonial-card {
+        .challenge-section .testimonial-grid {
+          align-items: start;
+          row-gap: 64px;
+        }
+
+        .challenge-section .testimonial-grid .testimonial-card {
+          margin-bottom: 0;
           border-top-color: rgba(255, 255, 255, 0.2);
           color: #fff;
         }
 
-        .challenge-section .testimonial-card:hover {
+        .challenge-section .testimonial-card__dropdown {
+          padding-top: 0;
+        }
+
+        .challenge-section .testimonial-card__dropdown p {
+          padding-top: 15px;
+          margin-bottom: 0 !important;
+        }
+
+        @media screen and (max-width: 992px) {
+          .challenge-section .testimonial-grid .testimonial-card:not(:last-child) {
+            margin-bottom: 40px;
+          }
+        }
+
+        .challenge-section .testimonial-grid .testimonial-card:hover {
           border-top-color: rgba(255, 255, 255, 0.7);
         }
 

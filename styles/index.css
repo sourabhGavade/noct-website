@@ -560,8 +560,8 @@ ul li {
   }
 
   .mc-dot {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     margin-right: 6px;
     background: #a6a6a6;
@@ -664,9 +664,15 @@ ul li {
   transform: translateY(0);
 }
 
+/* Industries pages: scroll handler sets transparent near top, #1a1a1a when scrolled */
+.industries-page .navbar {
+  transition: transform 0.3s ease, background-color 0.25s ease;
+}
+
 #navLogoSVG {
-  fill: var(--dark-grey);
-  stroke: var(--dark-grey);
+  display: block;
+  width: 80px;
+  height: auto;
   transition: all 0.3s ease;
 }
 

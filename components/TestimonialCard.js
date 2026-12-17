@@ -11,20 +11,27 @@ export default function TestimonialCard({ problem, solution, logo, ctaLink }) {
     setOpen(!open);
     let split = new SplitText(descRef.current, { type: "lines" });
     if (open) {
+      // Pin current height before collapsing — TweenMax can't animate from "auto"
+      TweenMax.set(dropRef.current, { height: dropRef.current.offsetHeight });
       TweenMax.to(dropRef.current, 0.55, {
         height: "0px",
         ease: "Power1.easeOut",
       });
     } else {
+      // Measure natural content height so we don't leave empty space under short copy
+      const targetHeight = dropRef.current.scrollHeight;
       TweenMax.to(dropRef.current, 0.55, {
-        height: "340px",
+        height: targetHeight,
         ease: "Power1.easeOut",
+        onComplete: () => {
+          if (dropRef.current) dropRef.current.style.height = "auto";
+        },
       });
       TweenMax.staggerFrom(
         split.lines,
         0.3,
         { y: 20, opacity: 0, delay: 0.1 },
-        0.03
+        0.03,
       );
       TweenMax.from(ctaRef.current, 0.3, { y: 20, opacity: 0, delay: 0.3 });
     }
@@ -43,7 +50,7 @@ export default function TestimonialCard({ problem, solution, logo, ctaLink }) {
             </div>
             <div className="t-plus-icon"></div>
           </div>
-          <div className="problem h5">{problem}</div>
+          <div className="problem h5 tw-mb-0">{problem}</div>
         </div>
 
         <div className="testimonial-card__dropdown" ref={dropRef}>
@@ -51,9 +58,11 @@ export default function TestimonialCard({ problem, solution, logo, ctaLink }) {
             {solution}
           </p>
           <div className="testimonial-cta" ref={ctaRef}>
-            <a href={ctaLink} target="_blank">
-              <ButtonLink text="View The Project" />
-            </a>
+            {ctaLink && (
+              <a href={ctaLink} target="_blank">
+                <ButtonLink text="View The Project" />
+              </a>
+            )}
             {logo && <img src={logo} alt="" />}
           </div>
         </div>
@@ -64,13 +73,19 @@ export default function TestimonialCard({ problem, solution, logo, ctaLink }) {
           border-top: 1px solid rgba(0, 0, 0, 0.2);
           padding: 15px 0 0;
           margin-bottom: 60px;
+          overflow-x: clip;
           overflow-y: hidden;
-          overflow-x: visible;
-          transition: all 0.3s ease;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          transition: border-color 0.3s ease;
+        }
+
+        .testimonial-card::-webkit-scrollbar {
+          display: none;
         }
 
         .testimonial-card:hover {
-          border-top: 1px solid rgba(0, 0, 0, 0.7);
+          border-top-color: rgba(0, 0, 0, 0.7);
         }
 
         .testimonial-card__header {
